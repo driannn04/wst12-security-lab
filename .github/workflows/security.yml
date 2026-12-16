@@ -1,0 +1,22 @@
+name: Security & Tests
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ambil kode dari repository
+        uses: actions/checkout@v4
+      - name: Siapkan Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Pasang dependency dan buat lockfile jika diperlukan
+        run: bun install
+      - name: Jalankan pengujian
+        run: bun test
+      - name: Audit dependency
+        run: bun audit

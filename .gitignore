@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+node_modules/
+bun.lockb
+dist/
+.DS_Store
+
+# Berkas kredensial/konfigurasi privat tidak boleh masuk repository
+config/*credentials*
+*.pem
+*.key

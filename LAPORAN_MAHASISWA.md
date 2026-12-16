@@ -57,3 +57,24 @@ Cara saya memverifikasi: Menjalankan `bun test` (10 pass), `bun audit`, `git che
 
 ## Kesimpulan
 Audit dependency hanya menemukan kerentanan yang **sudah diketahui** dan tercatat di database advisory; ia tidak menemukan bug logika, kesalahan konfigurasi, atau secret yang bocor, dan bergantung pada akses registry. Pengujian otomatis hanya memeriksa kasus yang ditulis; 10 tes hijau tidak membuktikan tidak ada celah lain (mis. XSS di UI tidak tercakup tes). Pipeline hijau bukan bukti sistem bebas kerentanan, sehingga tetap perlu review kode, manajemen secret, dan pengujian manual.
+
+## Penjelasan perubahan kode (Git diff/commit)
+Riwayat lengkap: https://github.com/driannn04/wst12-security-lab/commits/main
+
+| Berkas | Perubahan | Alasan |
+| --- | --- | --- |
+| `src/validation.ts` | Nama: `trim()`, tolak kosong dan >60 karakter. Harga: `Number.isInteger`, rentang 1 s.d. 1.000.000.000 | Memenuhi 10 tes; menolak NaN, pecahan, nol, negatif |
+| `public/index.html` | `innerHTML` diganti `textContent` | Mencegah XSS: teks pengguna tidak dieksekusi sebagai HTML |
+| `config/demo-credentials.txt` | Dihapus; `.gitignore` ditambah `config/*credentials*`, `*.pem`, `*.key` | Secret tidak boleh ada di repository |
+| `.github/workflows/security.yml` | Ditambah `permissions: contents: read` | Hak akses minimum pada token workflow |
+| `package.json`, `bun.lock` | Ditambah devDependency `@types/bun`, `typescript`; lockfile dari registry resmi | Agar `bun audit` punya lockfile untuk diperiksa |
+| `bunfig.toml` | Registry diarahkan ke `registry.npmjs.org` | Mirror lokal tidak mendukung endpoint audit (404) |
+| `src/index.ts` | Ditambah `tls: { rejectUnauthorized: false }` | MySQL 8.4 mewajibkan TLS; khusus lab lokal |
+
+Perintah untuk melihat diff: `git log --oneline`, `git show 568341b --stat`, `git diff 568341b HEAD`.
+
+### Bukti kegagalan sebelum perbaikan (Actions)
+Branch `before-fix` berisi kode awal dari dosen (belum diperbaiki) dan di-push khusus sebagai bukti. Branch `main` berisi hasil perbaikan.
+- Branch `before-fix`: https://github.com/driannn04/wst12-security-lab/tree/before-fix
+- URL run Actions (merah): *(ISI)*
+- Hasil lokal kode awal: `bun test` = 2 pass, 8 fail.

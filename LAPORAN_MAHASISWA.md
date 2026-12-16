@@ -39,8 +39,8 @@ Hasil `bun test` setelah: **10 pass, 0 fail**.
 Penjelasan keamanan query database: Query di `src/index.ts` memakai tagged template `db\`... VALUES (${name}, ${price})\``. Struktur SQL dan nilai dikirim terpisah (parameterized query), sehingga input seperti `'); DROP TABLE products;--` diperlakukan sebagai data, bukan perintah SQL. Jika SQL dirangkai dari string input, penyerang dapat mengubah makna perintah (SQL Injection).
 
 ## 4. GitHub Actions
-URL workflow run: *(ISI setelah push, dari tab Actions)*
-Status dan langkah yang diperiksa: Workflow `security.yml` berjalan pada `push` dan `pull_request` dengan langkah checkout, setup Bun, `bun install`, `bun test`, `bun audit`. Saya menambahkan `permissions: contents: read` (prinsip least privilege). *(ISI status hijau/merah setelah run.)*
+URL workflow run: https://github.com/driannn04/wst12-security-lab/actions/runs/49758027220/job/153285636959
+Status dan langkah yang diperiksa: Workflow `security.yml` berjalan pada `push` dan `pull_request` dengan langkah checkout, setup Bun, `bun install`, `bun test`, `bun audit`. Saya menambahkan `permissions: contents: read` (prinsip least privilege). Hasil run: **hijau (berhasil)** — semua langkah (install, `bun test`, `bun audit`) lulus. Hijau hanya berarti pemeriksaan yang dijalankan lulus, bukan bukti sistem bebas kerentanan.
 Bukti perbaikan jika pernah gagal: Sebelum perbaikan, langkah `bun audit` akan gagal karena tidak ada lockfile (`missing lockfile`) dan `bun test` gagal 8 tes. Keduanya diperbaiki (lihat bagian 1 dan 3). Catatan: jika audit tidak dapat menghubungi registry, itu dicatat sebagai pemeriksaan gagal, bukan bukti aman.
 
 ## 5. Penggunaan bantuan AI (jika ada)

@@ -1,9 +1,9 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="id">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Mini Product Service V3 — Security Lab</title>
+  <title>Mini Product Service V3 â€” Security Lab</title>
   <style>
     body { font: 16px system-ui; margin: 32px auto; max-width: 760px; padding: 0 24px; color: #1e293b; }
     h1 { color: #0f766e; } form { display: flex; gap: 10px; flex-wrap: wrap; margin: 18px 0; }
@@ -13,7 +13,7 @@
   </style>
 </head>
 <body>
-  <h1>Mini Product Service — Security Lab</h1>
+  <h1>Mini Product Service â€” Security Lab</h1>
   <p class="hint">Hanya untuk localhost. Data yang ditampilkan berasal dari database latihan MySQL.</p>
   <form id="productForm">
     <input id="name" placeholder="Nama produk" required />
@@ -32,7 +32,7 @@
       products.forEach(product => {
         const li = document.createElement("li");
         // textContent menampilkan teks apa adanya (HTML tidak dieksekusi), sehingga aman dari XSS.
-        li.textContent = `${product.name} — Rp${product.price}`;
+        li.innerHTML = `${product.name} â€” Rp${product.price}`;
         list.append(li);
       });
     }
@@ -52,3 +52,4 @@
   </script>
 </body>
 </html>
+

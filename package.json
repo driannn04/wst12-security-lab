@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "wst12-security-lab",
   "private": true,
   "type": "module",
@@ -8,9 +8,5 @@
     "test": "bun test",
     "audit": "bun audit",
     "typecheck": "bunx tsc --noEmit"
-  },
-  "devDependencies": {
-    "@types/bun": "^1.4.5",
-    "typescript": "^7.0.2"
   }
 }

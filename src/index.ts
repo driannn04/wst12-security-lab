@@ -8,6 +8,10 @@ const db = new SQL({
   database: process.env.DB_NAME ?? "mini_products",
   username: process.env.DB_USER ?? "student_app",
   password: process.env.DB_PASSWORD ?? "",
+  // MySQL 8.4 memakai caching_sha2_password yang mewajibkan TLS. Sertifikat bawaan
+  // container bersifat self-signed, jadi verifikasi dimatikan HANYA untuk lab lokal
+  // (jaringan Docker internal). Di produksi gunakan sertifikat sah dan verifikasi aktif.
+  tls: { rejectUnauthorized: false },
 });
 
 const html = await Bun.file("public/index.html").text();

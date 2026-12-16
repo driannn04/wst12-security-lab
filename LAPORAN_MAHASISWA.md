@@ -35,6 +35,7 @@ Perubahan yang dibuat:
 - `validatePrice`: harus `number`, `Number.isInteger` (menolak NaN/Infinity/pecahan), rentang 1 sampai 1.000.000.000.
 - `index.html`: `innerHTML` diganti `textContent` sehingga teks ditampilkan apa adanya.
 - Folder `tests` tidak diubah.
+- Saat uji lewat Docker, `POST /products` awalnya error 500 (`ERR_MYSQL_PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`) karena MySQL 8.4 mewajibkan TLS. Saya tambahkan `tls: { rejectUnauthorized: false }` di `src/index.ts` (khusus lab lokal karena sertifikat self-signed; di produksi verifikasi harus aktif). Setelah itu produk berhasil ditambah, dan input `<b>tes</b>` tampil sebagai teks biasa di browser.
 Hasil `bun test` setelah: **10 pass, 0 fail**.
 Penjelasan keamanan query database: Query di `src/index.ts` memakai tagged template `db\`... VALUES (${name}, ${price})\``. Struktur SQL dan nilai dikirim terpisah (parameterized query), sehingga input seperti `'); DROP TABLE products;--` diperlakukan sebagai data, bukan perintah SQL. Jika SQL dirangkai dari string input, penyerang dapat mengubah makna perintah (SQL Injection).
 

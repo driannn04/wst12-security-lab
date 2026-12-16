@@ -1,8 +1,8 @@
-# Laporan Praktik Keamanan â€” Pertemuan 12
+# Laporan Praktik Keamanan Ã¢â‚¬â€ Pertemuan 12
 
 Nama: Abdullah Andrian Saputra
 NIM: 12523031
-Repository GitHub: https://github.com/<USERNAME>/wst12-security-lab  *(ISI setelah repo dibuat)*
+Repository GitHub: https://github.com/driannn04/wst12-security-lab
 
 ## 1. Dependency audit
 Perintah yang dijalankan: `bun install`, `bun audit`, `bun audit --registry=https://registry.npmjs.org`
@@ -14,7 +14,7 @@ Hasil asli (temuan / tidak ada temuan / gagal mengakses registry):
 
 Analisis: Tidak ada kerentanan yang dikenal pada 25 paket (termasuk transitif). Audit hanya mencocokkan versi dengan database advisory yang sudah dikenal. Lockfile awalnya berisi URL mirror, sehingga saya buat ulang dengan registry resmi (0 URL mirror tersisa).
 Tindakan: Menambah devDependency agar `bun.lock` ada (dan audit di CI bisa berjalan); membuat ulang lockfile dari registry resmi. Tidak ada pembaruan mayor.
-Bukti pemeriksaan ulang: `bun audit` â†’ "No vulnerabilities found", `bun test` â†’ 10 pass.
+Bukti pemeriksaan ulang: `bun audit` Ã¢â€ â€™ "No vulnerabilities found", `bun test` Ã¢â€ â€™ 10 pass.
 
 ## 2. Konfigurasi rahasia
 Temuan: `config/demo-credentials.txt` (berisi token dan password, walau dummy) ikut ada di repository dan tidak ter-ignore. Pola ini berbahaya: secret yang masuk Git tersimpan permanen di riwayat, bisa dibaca semua pengguna repo, dan terbawa saat clone/fork. Kebiasaan ini bila diulang dengan data sungguhan menyebabkan kebocoran kredensial.
@@ -23,13 +23,13 @@ Perbaikan:
 - Menghapus `config/demo-credentials.txt` dari repository.
 - Menambah `config/*credentials*`, `*.pem`, `*.key` ke `.gitignore`.
 - Nilai konfigurasi hanya lewat `.env` (ter-ignore); `.env.example` berisi placeholder dummy saja; `compose.yaml` membaca nilai dari environment variable dan hanya mengekspos port ke `127.0.0.1`.
-Verifikasi Git: `git check-ignore -v .env` â†’ `.gitignore:1:.env	.env`. `git status` tidak menampilkan `.env` maupun `demo-credentials.txt`.
+Verifikasi Git: `git check-ignore -v .env` Ã¢â€ â€™ `.gitignore:1:.env	.env`. `git status` tidak menampilkan `.env` maupun `demo-credentials.txt`.
 
 ## 3. Validasi dan tampilan web
 Hasil `bun test` sebelum: **2 pass, 8 fail** (nama kosong, nama >60 karakter, spasi luar, harga negatif/pecahan/nol/NaN/>1 miliar lolos).
 Masalah yang ditemukan:
 - `src/validation.ts` belum memvalidasi (hanya mengecek tipe).
-- `public/index.html` memakai `li.innerHTML` dengan nama produk dari pengguna â†’ rentan **XSS** (mis. nama `<img src=x onerror=alert(1)>` akan dieksekusi).
+- `public/index.html` memakai `li.innerHTML` dengan nama produk dari pengguna Ã¢â€ â€™ rentan **XSS** (mis. nama `<img src=x onerror=alert(1)>` akan dieksekusi).
 Perubahan yang dibuat:
 - `validateProductName`: `trim()`, tolak kosong, tolak >60 karakter.
 - `validatePrice`: harus `number`, `Number.isInteger` (menolak NaN/Infinity/pecahan), rentang 1 sampai 1.000.000.000.

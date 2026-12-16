@@ -76,5 +76,5 @@ Perintah untuk melihat diff: `git log --oneline`, `git show 568341b --stat`, `gi
 ### Bukti kegagalan sebelum perbaikan (Actions)
 Branch `before-fix` berisi kode awal dari dosen (belum diperbaiki) dan di-push khusus sebagai bukti. Branch `main` berisi hasil perbaikan.
 - Branch `before-fix`: https://github.com/driannn04/wst12-security-lab/tree/before-fix
-- URL run Actions (merah): *(ISI)*
+- URL run Actions (merah/gagal): https://github.com/driannn04/wst12-security-lab/actions/runs/49764996430
 - Hasil lokal kode awal: `bun test` = 2 pass, 8 fail.

@@ -1,4 +1,4 @@
-# Laporan Praktik Keamanan Ã¢â‚¬â€ Pertemuan 12
+# Laporan Praktik Keamanan — Pertemuan 12
 
 Nama: Abdullah Andrian Saputra
 NIM: 12523031
@@ -19,7 +19,7 @@ Analisis contoh laporan `simulasi/CONTOH_LAPORAN_AUDIT.md` (latihan membaca seve
 - `sample-parser 1.0.0` — **High**: prioritas tertinggi. Langkah: baca advisory (apa celahnya, apakah fungsi yang rentan dipakai aplikasi), cari versi perbaikan, utamakan pembaruan minor/patch, lalu jalankan `bun test` dan `bun audit` ulang. Bila perbaikan berupa pembaruan mayor, uji dulu karena bisa merusak kompatibilitas.
 - `sample-helper 2.1.0` — **Moderate**: tinjau dulu apakah paket benar-benar dipakai dan apakah jalur serangannya relevan; jadwalkan pembaruan setelah yang High, atau hapus paket bila tidak diperlukan.
 - Severity menentukan urutan penanganan, tetapi konteks penggunaan di aplikasi tetap perlu dinilai; temuan Moderate pada kode yang terekspos ke internet bisa lebih mendesak daripada High yang tidak pernah dipanggil.
-Bukti pemeriksaan ulang: `bun audit` Ã¢â€ â€™ "No vulnerabilities found", `bun test` Ã¢â€ â€™ 10 pass.
+Bukti pemeriksaan ulang: `bun audit` → "No vulnerabilities found", `bun test` → 10 pass.
 
 ## 2. Konfigurasi rahasia
 Temuan: `config/demo-credentials.txt` (berisi token dan password, walau dummy) ikut ada di repository dan tidak ter-ignore. Pola ini berbahaya: secret yang masuk Git tersimpan permanen di riwayat, bisa dibaca semua pengguna repo, dan terbawa saat clone/fork. Kebiasaan ini bila diulang dengan data sungguhan menyebabkan kebocoran kredensial.
@@ -28,13 +28,13 @@ Perbaikan:
 - Menghapus `config/demo-credentials.txt` dari repository.
 - Menambah `config/*credentials*`, `*.pem`, `*.key` ke `.gitignore`.
 - Nilai konfigurasi hanya lewat `.env` (ter-ignore); `.env.example` berisi placeholder dummy saja; `compose.yaml` membaca nilai dari environment variable dan hanya mengekspos port ke `127.0.0.1`.
-Verifikasi Git: `git check-ignore -v .env` Ã¢â€ â€™ `.gitignore:1:.env	.env`. `git status` tidak menampilkan `.env` maupun `demo-credentials.txt`.
+Verifikasi Git: `git check-ignore -v .env` → `.gitignore:1:.env	.env`. `git status` tidak menampilkan `.env` maupun `demo-credentials.txt`.
 
 ## 3. Validasi dan tampilan web
 Hasil `bun test` sebelum: **2 pass, 8 fail** (nama kosong, nama >60 karakter, spasi luar, harga negatif/pecahan/nol/NaN/>1 miliar lolos).
 Masalah yang ditemukan:
 - `src/validation.ts` belum memvalidasi (hanya mengecek tipe).
-- `public/index.html` memakai `li.innerHTML` dengan nama produk dari pengguna Ã¢â€ â€™ rentan **XSS** (mis. nama `<img src=x onerror=alert(1)>` akan dieksekusi).
+- `public/index.html` memakai `li.innerHTML` dengan nama produk dari pengguna → rentan **XSS** (mis. nama `<img src=x onerror=alert(1)>` akan dieksekusi).
 Perubahan yang dibuat:
 - `validateProductName`: `trim()`, tolak kosong, tolak >60 karakter.
 - `validatePrice`: harus `number`, `Number.isInteger` (menolak NaN/Infinity/pecahan), rentang 1 sampai 1.000.000.000.
@@ -42,7 +42,7 @@ Perubahan yang dibuat:
 - Folder `tests` tidak diubah.
 - Saat uji lewat Docker, `POST /products` awalnya error 500 (`ERR_MYSQL_PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`) karena MySQL 8.4 mewajibkan TLS. Saya tambahkan `tls: { rejectUnauthorized: false }` di `src/index.ts` (khusus lab lokal karena sertifikat self-signed; di produksi verifikasi harus aktif). Setelah itu produk berhasil ditambah, dan input `<b>tes</b>` tampil sebagai teks biasa di browser.
 Hasil `bun test` setelah: **10 pass, 0 fail**.
-Penjelasan keamanan query database: Query di `src/index.ts` memakai tagged template `db\`... VALUES (${name}, ${price})\``. Struktur SQL dan nilai dikirim terpisah (parameterized query), sehingga input seperti `'); DROP TABLE products;--` diperlakukan sebagai data, bukan perintah SQL. Jika SQL dirangkai dari string input, penyerang dapat mengubah makna perintah (SQL Injection).
+Penjelasan keamanan query database: Query di `src/index.ts` memakai tagged template ``db`INSERT INTO products (name, price) VALUES (${name}, ${price})` ``. Struktur SQL dan nilai dikirim terpisah (parameterized query), sehingga input seperti `'); DROP TABLE products;--` diperlakukan sebagai data, bukan perintah SQL. Jika SQL dirangkai dari string input, penyerang dapat mengubah makna perintah (SQL Injection).
 
 ## 4. GitHub Actions
 URL workflow run: https://github.com/driannn04/wst12-security-lab/actions/runs/49758027220/job/153285636959

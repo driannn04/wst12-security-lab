@@ -14,6 +14,11 @@ Hasil asli (temuan / tidak ada temuan / gagal mengakses registry):
 
 Analisis: Tidak ada kerentanan yang dikenal pada 25 paket (termasuk transitif). Audit hanya mencocokkan versi dengan database advisory yang sudah dikenal. Lockfile awalnya berisi URL mirror, sehingga saya buat ulang dengan registry resmi (0 URL mirror tersisa).
 Tindakan: Menambah devDependency agar `bun.lock` ada (dan audit di CI bisa berjalan); membuat ulang lockfile dari registry resmi. Tidak ada pembaruan mayor.
+
+Analisis contoh laporan `simulasi/CONTOH_LAPORAN_AUDIT.md` (latihan membaca severity, **bukan hasil audit project ini**; kedua paket fiktif tidak terpasang):
+- `sample-parser 1.0.0` — **High**: prioritas tertinggi. Langkah: baca advisory (apa celahnya, apakah fungsi yang rentan dipakai aplikasi), cari versi perbaikan, utamakan pembaruan minor/patch, lalu jalankan `bun test` dan `bun audit` ulang. Bila perbaikan berupa pembaruan mayor, uji dulu karena bisa merusak kompatibilitas.
+- `sample-helper 2.1.0` — **Moderate**: tinjau dulu apakah paket benar-benar dipakai dan apakah jalur serangannya relevan; jadwalkan pembaruan setelah yang High, atau hapus paket bila tidak diperlukan.
+- Severity menentukan urutan penanganan, tetapi konteks penggunaan di aplikasi tetap perlu dinilai; temuan Moderate pada kode yang terekspos ke internet bisa lebih mendesak daripada High yang tidak pernah dipanggil.
 Bukti pemeriksaan ulang: `bun audit` Ã¢â€ â€™ "No vulnerabilities found", `bun test` Ã¢â€ â€™ 10 pass.
 
 ## 2. Konfigurasi rahasia

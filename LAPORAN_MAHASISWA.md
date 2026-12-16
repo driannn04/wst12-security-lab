@@ -48,7 +48,7 @@ Bukti perbaikan jika pernah gagal: Sebelum perbaikan, langkah `bun audit` akan g
 Alat: Antigravity (asisten AI)
 Pertanyaan/perintah yang diberikan: Meminta AI memahami instruksi tugas, memeriksa kode, memperbaiki validasi/XSS/konfigurasi rahasia/workflow, dan membantu menyusun draf laporan.
 Bagian yang digunakan: Perbaikan `src/validation.ts`, `public/index.html`, `.gitignore`, `security.yml`, penambahan devDependency, dan draf laporan ini.
-Cara saya memverifikasi: Menjalankan `bun test` (10 pass), `bun audit`, `git check-ignore -v .env`, `git status`, dan membaca `git diff`/commit. *(Sesuaikan bila Anda juga mengujinya di browser.)*
+Cara saya memverifikasi: Menjalankan `bun test` (10 pass), `bun audit`, `git check-ignore -v .env`, `git status`, menguji di browser lokal via Docker (`<b>tes</b>` tampil sebagai teks), dan membaca `git diff`/commit.
 
 ## Kesimpulan
 Audit dependency hanya menemukan kerentanan yang **sudah diketahui** dan tercatat di database advisory; ia tidak menemukan bug logika, kesalahan konfigurasi, atau secret yang bocor, dan bergantung pada akses registry. Pengujian otomatis hanya memeriksa kasus yang ditulis; 10 tes hijau tidak membuktikan tidak ada celah lain (mis. XSS di UI tidak tercakup tes). Pipeline hijau bukan bukti sistem bebas kerentanan, sehingga tetap perlu review kode, manajemen secret, dan pengujian manual.
